@@ -20,7 +20,13 @@ jobs:
         working-directory: launcher
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon assembleRelease
+          set -o pipefail
+          ./gradlew --no-daemon --console=plain assembleRelease 2>&1 | tee ../build.log
+      - name: Show errors
+        if: failure()
+        run: |
+          { echo '### Compile errors'; echo '```'; grep -E -A4 '\.java:[0-9]+: error|error: ' build.log | head -80; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          grep -E -A4 '\.java:[0-9]+: error|error: ' build.log | head -80 || true
       - uses: actions/upload-artifact@v4
         with:
           name: launcher-apk
