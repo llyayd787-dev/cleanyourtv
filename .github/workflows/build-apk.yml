@@ -5,6 +5,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Apply overlay
+        run: |
+          if [ -f overlay.zip ]; then unzip -o overlay.zip -d launcher/app/src/main; fi
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -22,4 +25,3 @@ jobs:
         with:
           name: launcher-apk
           path: launcher/app/build/outputs/apk/release/*.apk
-          
