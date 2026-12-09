@@ -19,6 +19,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Check branch
+        run: |
+          if [ "$GITHUB_REF_NAME" != "main" ]; then
+            echo "Please run this workflow from the main branch."
+            exit 1
+          fi
+
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
@@ -33,34 +40,38 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Automatically increase version
+      - name: Calculate next version
         id: version
         run: |
           python3 - <<'PY'
+          import json
           import re
           import os
+
+          with open("update.json", "r", encoding="utf-8") as f:
+              published = json.load(f)
+
+          old_code = int(published["versionCode"])
+          old_name = str(published["versionName"])
+
+          parts = old_name.split(".")
+          if not parts[-1].isdigit():
+              raise SystemExit("Version name must end with a number")
+
+          parts[-1] = str(int(parts[-1]) + 1)
+          new_name = ".".join(parts)
+          new_code = old_code + 1
 
           path = "launcher/app/build.gradle"
 
           with open(path, "r", encoding="utf-8") as f:
               content = f.read()
 
-          code_match = re.search(r'versionCode\s+(\d+)', content)
-          name_match = re.search(r"""versionName\s+['"]([^'"]+)['"]""", content)
+          if not re.search(r'versionCode\s+\d+', content):
+              raise SystemExit("versionCode not found in build.gradle")
 
-          if not code_match or not name_match:
-              raise SystemExit("Could not find versionCode or versionName")
-
-          old_code = int(code_match.group(1))
-          old_name = name_match.group(1)
-
-          parts = old_name.split(".")
-          if not parts or not parts[-1].isdigit():
-              raise SystemExit("Version name must end with a number")
-
-          parts[-1] = str(int(parts[-1]) + 1)
-          new_name = ".".join(parts)
-          new_code = old_code + 1
+          if not re.search(r"""versionName\s+(['"])[^'"]+\1""", content):
+              raise SystemExit("versionName not found in build.gradle")
 
           content = re.sub(
               r'versionCode\s+\d+',
@@ -84,35 +95,66 @@ jobs:
               f.write(f"name={new_name}\n")
               f.write(f"tag=v{new_name}\n")
 
-          print(f"New version: {new_name} ({new_code})")
+          print(f"Next version: {new_name} ({new_code})")
           PY
-
-      - name: Save new version to GitHub
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add launcher/app/build.gradle
-          git commit -m "Prepare CleanYourTV ${{ steps.version.outputs.name }}"
-          git push origin HEAD:${GITHUB_REF_NAME}
 
       - name: Build APK
         working-directory: launcher
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon --console=plain assembleRelease
+          set -o pipefail
+          ./gradlew --no-daemon --console=plain assembleRelease 2>&1 | tee ../build.log
+
+      - name: Show errors
+        if: failure()
+        run: |
+          {
+            echo '### Build errors'
+            echo '```'
+            grep -E -A4 '\.java:[0-9]+: error|error: ' build.log | head -80 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Verify APK
         run: |
-          test -f launcher/app/build/outputs/apk/release/app-release.apk
+          test -s launcher/app/build/outputs/apk/release/app-release.apk
 
-      - name: Create GitHub Release
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: launcher-apk
+          path: launcher/app/build/outputs/apk/release/app-release.apk
+
+      - name: Save new version to GitHub
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add launcher/app/build.gradle
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Prepare CleanYourTV ${{ steps.version.outputs.name }}"
+          fi
+
+          git push origin HEAD:${GITHUB_REF_NAME}
+
+      - name: Create or update GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          NAME: ${{ steps.version.outputs.name }}
         run: |
-          gh release create "${{ steps.version.outputs.tag }}" \
-            launcher/app/build/outputs/apk/release/app-release.apk \
-            --title "CleanYourTV ${{ steps.version.outputs.name }}" \
-            --notes "CleanYourTV version ${{ steps.version.outputs.name }}"
+          APK="launcher/app/build/outputs/apk/release/app-release.apk"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists. Updating APK..."
+            gh release upload "$TAG" "$APK" --clobber
+          else
+            gh release create "$TAG" "$APK" \
+              --title "CleanYourTV $NAME" \
+              --notes "CleanYourTV version $NAME" \
+              --target "$(git rev-parse HEAD)"
+          fi
 
       - name: Update update.json
         env:
@@ -139,13 +181,13 @@ jobs:
               f.write("\n")
           PY
 
-          git add update.json
-          git commit -m "Update update.json for ${{ steps.version.outputs.name }}"
-          git push origin HEAD:${GITHUB_REF_NAME}
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: launcher-apk
-          path: launcher/app/build/outputs/apk/release/app-release.apk
+          git add update.json
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Update update.json for ${{ steps.version.outputs.name }}"
+            git push origin HEAD:${GITHUB_REF_NAME}
+          fi
           
