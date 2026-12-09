@@ -1,110 +1,52 @@
 
-name: Build and Release APK
+plugins {
+    id 'com.android.application'
+}
 
-on:
-  workflow_dispatch:
+android {
+    namespace 'com.gathin.tvhome'
+    compileSdk 34
 
-permissions:
-  contents: write
+    defaultConfig {
+        applicationId providers.gradleProperty('launcherApplicationId').getOrElse('com.gathin.tvhome')
+        minSdk 26
+        targetSdk 34
+        versionCode 18
+        versionName '3.9'
+    }
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
+    signingConfigs {
+        mytv {
+            storeFile file('mytv.keystore')
+            storePassword 'mytv1234'
+            keyAlias 'mytv'
+            keyPassword 'mytv1234'
+        }
+    }
 
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.mytv
+        }
+    }
 
-      - name: Apply overlay
-        run: |
-          if [ -f overlay.zip ]; then
-            unzip -o overlay.zip -d launcher/app/src/main
-          fi
+    packagingOptions {
+        resources {
+            excludes += ['kotlin/**', 'META-INF/*.version', 'META-INF/*.kotlin_module', 'DebugProbesKt.bin']
+        }
+    }
 
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: platforms;android-34 build-tools;34.0.0
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Build APK
-        working-directory: launcher
-        run: |
-          chmod +x gradlew
-          set -o pipefail
-          ./gradlew --no-daemon --console=plain assembleRelease 2>&1 | tee ../build.log
-
-      - name: Show errors
-        if: failure()
-        run: |
-          { echo '### Compile errors'; echo '```'; grep -E -A4 '\.java:[0-9]+: error|error: ' build.log | head -80; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          grep -E -A4 '\.java:[0-9]+: error|error: ' build.log | head -80 || true
-
-      - name: Read version
-        id: version
-        run: |
-          CODE=$(grep -E 'versionCode[[:space:]]+[0-9]+' launcher/app/build.gradle | head -1 | awk '{print $2}')
-          NAME=$(sed -nE "s/.*versionName[[:space:]]+'([^']+)'.*/\1/p" launcher/app/build.gradle | head -1)
-
-          if [ -z "$CODE" ] || [ -z "$NAME" ]; then
-            echo "Could not read app version"
-            exit 1
-          fi
-
-          echo "code=$CODE" >> "$GITHUB_OUTPUT"
-          echo "name=$NAME" >> "$GITHUB_OUTPUT"
-          echo "tag=v$NAME" >> "$GITHUB_OUTPUT"
-
-      - name: Create GitHub Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create "${{ steps.version.outputs.tag }}" \
-            launcher/app/build/outputs/apk/release/app-release.apk \
-            --title "CleanYourTV ${{ steps.version.outputs.name }}" \
-            --notes "CleanYourTV version ${{ steps.version.outputs.name }}"
-
-      - name: Update update.json
-        run: |
-          python3 - <<'PY'
-          import json
-          import os
-
-          code = int("${{ steps.version.outputs.code }}")
-          name = "${{ steps.version.outputs.name }}"
-          tag = "${{ steps.version.outputs.tag }}"
-
-          data = {
-              "versionCode": code,
-              "versionName": name,
-              "apk": f"https://github.com/${{ github.repository }}/releases/download/{tag}/app-release.apk"
-          }
-
-          with open("update.json", "w", encoding="utf-8") as f:
-              json.dump(data, f, indent=2)
-              f.write("\n")
-          PY
-
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add update.json
-
-          if ! git diff --cached --quiet; then
-            git commit -m "Update app version to ${{ steps.version.outputs.name }}"
-            git push
-          fi
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: launcher-apk
-          path: launcher/app/build/outputs/apk/release/*.apk
-          
+dependencies {
+    implementation 'androidx.recyclerview:recyclerview:1.3.2'
+    implementation 'androidx.dynamicanimation:dynamicanimation:1.0.0'
+    testImplementation 'junit:junit:4.13.2'
+}
