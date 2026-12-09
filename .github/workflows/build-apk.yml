@@ -1,33 +1,151 @@
-name: Build APK
-on: workflow_dispatch
+
+name: Build and Release APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cleanyourtv-release
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - name: Apply overlay
-        run: |
-          if [ -f overlay.zip ]; then unzip -o overlay.zip -d launcher/app/src/main; fi
-      - uses: actions/setup-java@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
-      - uses: android-actions/setup-android@v3
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
         with:
           packages: platforms;android-34 build-tools;34.0.0
-      - uses: gradle/actions/setup-gradle@v4
-      - name: Build
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Automatically increase version
+        id: version
+        run: |
+          python3 - <<'PY'
+          import re
+          import os
+
+          path = "launcher/app/build.gradle"
+
+          with open(path, "r", encoding="utf-8") as f:
+              content = f.read()
+
+          code_match = re.search(r'versionCode\s+(\d+)', content)
+          name_match = re.search(r"""versionName\s+['"]([^'"]+)['"]""", content)
+
+          if not code_match or not name_match:
+              raise SystemExit("Could not find versionCode or versionName")
+
+          old_code = int(code_match.group(1))
+          old_name = name_match.group(1)
+
+          parts = old_name.split(".")
+          if not parts or not parts[-1].isdigit():
+              raise SystemExit("Version name must end with a number")
+
+          parts[-1] = str(int(parts[-1]) + 1)
+          new_name = ".".join(parts)
+          new_code = old_code + 1
+
+          content = re.sub(
+              r'versionCode\s+\d+',
+              f'versionCode {new_code}',
+              content,
+              count=1
+          )
+
+          content = re.sub(
+              r"""versionName\s+(['"])[^'"]+\1""",
+              f"versionName '{new_name}'",
+              content,
+              count=1
+          )
+
+          with open(path, "w", encoding="utf-8") as f:
+              f.write(content)
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"code={new_code}\n")
+              f.write(f"name={new_name}\n")
+              f.write(f"tag=v{new_name}\n")
+
+          print(f"New version: {new_name} ({new_code})")
+          PY
+
+      - name: Save new version to GitHub
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add launcher/app/build.gradle
+          git commit -m "Prepare CleanYourTV ${{ steps.version.outputs.name }}"
+          git push origin HEAD:${GITHUB_REF_NAME}
+
+      - name: Build APK
         working-directory: launcher
         run: |
           chmod +x gradlew
-          set -o pipefail
-          ./gradlew --no-daemon --console=plain assembleRelease 2>&1 | tee ../build.log
-      - name: Show errors
-        if: failure()
+          ./gradlew --no-daemon --console=plain assembleRelease
+
+      - name: Verify APK
         run: |
-          { echo '### Compile errors'; echo '```'; grep -E -A4 '\.java:[0-9]+: error|error: ' build.log | head -80; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          grep -E -A4 '\.java:[0-9]+: error|error: ' build.log | head -80 || true
-      - uses: actions/upload-artifact@v4
+          test -f launcher/app/build/outputs/apk/release/app-release.apk
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.version.outputs.tag }}" \
+            launcher/app/build/outputs/apk/release/app-release.apk \
+            --title "CleanYourTV ${{ steps.version.outputs.name }}" \
+            --notes "CleanYourTV version ${{ steps.version.outputs.name }}"
+
+      - name: Update update.json
+        env:
+          NEW_CODE: ${{ steps.version.outputs.code }}
+          NEW_NAME: ${{ steps.version.outputs.name }}
+          NEW_TAG: ${{ steps.version.outputs.tag }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+
+          data = {
+              "versionCode": int(os.environ["NEW_CODE"]),
+              "versionName": os.environ["NEW_NAME"],
+              "apk": (
+                  f"https://github.com/{os.environ['REPOSITORY']}"
+                  f"/releases/download/{os.environ['NEW_TAG']}/app-release.apk"
+              )
+          }
+
+          with open("update.json", "w", encoding="utf-8") as f:
+              json.dump(data, f, indent=2)
+              f.write("\n")
+          PY
+
+          git add update.json
+          git commit -m "Update update.json for ${{ steps.version.outputs.name }}"
+          git push origin HEAD:${GITHUB_REF_NAME}
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
         with:
           name: launcher-apk
-          path: launcher/app/build/outputs/apk/release/*.apk
+          path: launcher/app/build/outputs/apk/release/app-release.apk
+          
