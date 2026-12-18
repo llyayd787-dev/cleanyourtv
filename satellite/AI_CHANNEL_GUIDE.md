@@ -31,9 +31,9 @@ Every channel is one JSON object inside the `"channels"` array. `"type"` chooses
 | type | What it does | Needs |
 |---|---|---|
 | `direct` (default) | An official `.m3u8` (HLS) address, played inside the receiver. The best option. | `url` (+ optional `alt` backups) |
-| `web` | The broadcaster's official page, in a TV viewer (or the TV browser). | `url` (https page) |
-| `youtube` | The official YouTube live stream: YouTube app, else YouTube's embedded player. | `url`: watch/live link, 11-character video id, or channel id `UC...` |
-| `app` | Opens an app (usually subscription). | `package` (+ optional deep link `url`) |
+| `web` | The broadcaster's official page, shown **inside the receiver** like any other channel (only the page's video by default). | `url` (https page) |
+| `youtube` | The official YouTube live stream, in YouTube's own embedded player **inside the receiver**. | `url`: watch/live link, `@handle/live`, 11-character video id, or channel id `UC...` |
+| `app` | Opens another app (usually subscription). It cannot be drawn inside the receiver, so prefer `web`/`youtube` when the broadcaster offers a page. | `package` (+ optional deep link `url`) |
 
 ### Fields
 
@@ -47,7 +47,8 @@ Every channel is one JSON object inside the `"channels"` array. `"type"` chooses
 | `package` | `app` only | Android package name, e.g. `com.example.tv`. Letters, digits, `.` and `_` only. |
 | `group` | no | Category: `News`, `Sports`, `Kids`, `Movies`, `Music`, `Science`, `Documentary`, `Religious`, `General`, `Business`, `Other`. Others are allowed and shown as typed. |
 | `num` | no | Number on the remote (1-999). Leave out to number by position. Must be unique. |
-| `logo` | no | `https://` address of a picture. If empty, the first letters of the name are shown. |
+| `view` | no | `web` only: `video` (default, shows only the page's video) or `page` (the whole page). |
+| `logo` | no | `https://` address of a picture. If empty, the icon of the `official` site is used, else coloured letters. |
 | `country`, `lang` | no | e.g. `IQ`, `ar`. For information only. |
 | `epg` | no | Channel id inside the XMLTV guide, if different from `id`. |
 | `official` | no | The broadcaster's own page for this stream, for the record. |

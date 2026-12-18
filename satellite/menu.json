@@ -2,19 +2,55 @@
   "version": 1,
   "title": "Satellite Simulator",
   "title_ar": "محاكي الرسيفر",
-  "_help": "Developer's default menu for every user. items: built-in entries by id (quality, update, guide, favorite, update_epg, add_channel, remove_channel, catalog_addr, epg_addr, builtin, customize), or shortcuts: {\"type\":\"group\",\"value\":\"News\"} opens a category, {\"type\":\"channel\",\"value\":\"<channel id>\"} tunes a channel. Optional per item: label, label_ar, visible. 'customize' is always shown. Entries you leave out are appended at the end. Users can still reorder or hide entries for themselves.",
+  "_help": "Developer's default menu for every user. items: built-in entries by id (quality, interact, yt_app, browser, update, guide, favorite, update_epg, add_channel, remove_channel, catalog_addr, epg_addr, builtin, customize), or shortcuts: {\"type\":\"group\",\"value\":\"News\"} opens a category, {\"type\":\"channel\",\"value\":\"<channel id>\"} tunes a channel. Optional per item: label, label_ar, visible. 'customize' is always shown. Entries you leave out are appended at the end. Users can still reorder or hide entries for themselves.",
   "items": [
-    { "id": "quality" },
-    { "id": "update" },
-    { "id": "guide" },
-    { "id": "favorite" },
-    { "type": "group", "value": "News", "label": "News channels", "label_ar": "القنوات الإخبارية" },
-    { "id": "add_channel" },
-    { "id": "remove_channel" },
-    { "id": "update_epg" },
-    { "id": "catalog_addr" },
-    { "id": "epg_addr" },
-    { "id": "builtin" },
-    { "id": "customize" }
+    {
+      "id": "quality"
+    },
+    {
+      "id": "interact"
+    },
+    {
+      "id": "yt_app"
+    },
+    {
+      "id": "browser"
+    },
+    {
+      "id": "update"
+    },
+    {
+      "id": "guide"
+    },
+    {
+      "id": "favorite"
+    },
+    {
+      "type": "group",
+      "value": "News",
+      "label": "News channels",
+      "label_ar": "القنوات الإخبارية"
+    },
+    {
+      "id": "add_channel"
+    },
+    {
+      "id": "remove_channel"
+    },
+    {
+      "id": "update_epg"
+    },
+    {
+      "id": "catalog_addr"
+    },
+    {
+      "id": "epg_addr"
+    },
+    {
+      "id": "builtin"
+    },
+    {
+      "id": "customize"
+    }
   ]
 }
