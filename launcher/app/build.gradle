@@ -11,8 +11,8 @@ android {
         applicationId providers.gradleProperty('launcherApplicationId').getOrElse('com.gathin.tvhome')
         minSdk 26
         targetSdk 34
-        versionCode 119
-        versionName '3.110'
+        versionCode 120
+        versionName '3.111'
     }
 
     signingConfigs {
