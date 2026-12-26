@@ -25,7 +25,7 @@ jobs:
             exit 1
           fi
 
-          echo "Applying CleanYourTV overlay..."
+          echo "Applying My TV overlay..."
           unzip -o overlay.zip -d launcher/app/src/main
 
       - name: Check branch
@@ -142,7 +142,7 @@ jobs:
           git add launcher/app/build.gradle
 
           if ! git diff --cached --quiet; then
-            git commit -m "Prepare CleanYourTV ${{ steps.version.outputs.name }}"
+            git commit -m "Prepare My TV ${{ steps.version.outputs.name }}"
           fi
 
           git push origin HEAD:${GITHUB_REF_NAME}
@@ -160,8 +160,8 @@ jobs:
             gh release upload "$TAG" "$APK" --clobber
           else
             gh release create "$TAG" "$APK" \
-              --title "CleanYourTV $NAME" \
-              --notes "CleanYourTV version $NAME" \
+              --title "My TV $NAME" \
+              --notes "My TV version $NAME" \
               --target "$(git rev-parse HEAD)"
           fi
 
