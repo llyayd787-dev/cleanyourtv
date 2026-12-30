@@ -50,6 +50,24 @@ Real files must be plain JSON: no comments. Every text may be a string or {"ar",
 - expanded: optional. The card shows "OK for more" and OK opens it. Back collapses it.
 - views: extra pages, reached with the goto action.
 
+## Replace an official activity
+Add "replaces": one of open (app opened) | unlock | volume | usb | net | package (app installed/removed) | hour |
+phones | done (download finished) | load (downloading) | music | back (app in background) | timer.
+No trigger or expanded is needed: your pulse shows exactly when the official one would, and removing or disabling it
+restores the official one. It never takes the remote. In texts use {title} {text} {progress} (0-100);
+"image" with "file": "{icon}" shows the official icon or album art. Urgent alerts, notifications and recording
+cannot be replaced. Official buttons (expanded panel) stay as they are.
+
+## Rules (automatic states)
+"rules": [{"in": "view", "after": 3, "when": {}, "actions": [{"type": "goto", "view": "mini"}]}]  (max 20)
+in: "view" | "expanded" | a view name | omitted = any. after: seconds in that screen. Each rule runs once per visit.
+Allowed actions: goto, collapse, expand, dismiss, add, set. A screen reached by a rule is display-only until the user
+presses OK, so chain views to make animated states (intro -> mini -> alert). Sizes are free through "width"/"height"
+and are clipped to the screen safe area.
+
+## Packs
+A ZIP named "name.pulse" holding pack.json {"name": "..."} and up to 12 "*.pulse" files at its root.
+
 ## style (all optional, colors #RRGGBB)
 background (default black), color (text), accent, border, glow, gradient (2-4 colors), opacity 40-100,
 size small|medium|large, shape pill|card|circle, position top|top_start|top_end,
@@ -88,16 +106,20 @@ and are NOT reset daily.
 
 ## Settings (My TV builds the settings page from them, max 30)
 {"key":"goal","type":"number","label":{"ar":"..","en":".."},"default":8,"min":2,"max":20,"step":1}
-- types: toggle (true/false), choice ("options": 2-8 of strings or {"value","label"}), number (min, max, step),
+- types: header (label only), text (string, the user types it), toggle (true/false), choice ("options": 2-8 of strings or {"value","label"}), number (min, max, step),
   time ("09:00"), days (array), color (#RRGGBB; the user picks from a fixed palette).
 - Use the value with "{set:goal}" anywhere inside "pulse". A string that is only the reference keeps the type,
   e.g. "minutes": "{set:every}", "days": "{set:days}".
 - Keep number limits valid for the field they feed (minutes must stay 5-1440).
 
+- "showIf": {"key": "other", "is": true} hides a setting until another has that value.
+- Themes, shape, position: use a choice whose option values are whole objects, e.g. options
+  [{"label":"Night","value":{"glow":"#7C4DFF","shape":"card"}}, ...] with "default" equal to one value, then
+  "style": "{set:theme}".
+
 ## Limits (not available yet)
 No JavaScript or code, no internet or external data (weather, sports, films, APIs), no sound, no video or GIF,
-no free x/y positioning, no touch or drag, no events other than the triggers above, no state machine beyond
-collapsed / expanded / views. Package max 5 MB, images PNG/JPG/WEBP.
+no free x/y positioning, no touch or drag, no events other than the triggers above, no code. Package max 5 MB, images PNG/JPG/WEBP.
 
 ## Full example
 ```json
