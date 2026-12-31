@@ -184,6 +184,24 @@
    }
   },
   {
+   "id": "mytv.weather",
+   "file": "weather.pulse",
+   "image": "weather.png",
+   "version": "1.0",
+   "name": {
+    "ar": "الطقس الآن",
+    "en": "Weather now"
+   },
+   "description": {
+    "ar": "يحتاج السماح بالاتصال بـ Open-Meteo",
+    "en": "Needs permission to reach Open-Meteo"
+   },
+   "category": {
+    "ar": "معلومات",
+    "en": "Information"
+   }
+  },
+  {
    "id": "mytv.pack.health",
    "file": "health-pack.pulse",
    "image": "water.png",

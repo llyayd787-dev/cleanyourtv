@@ -105,6 +105,20 @@ In text and button values: {time} {date} {app} {var:name}. Counters are whole nu
 and are NOT reset daily.
 "when": {"var":"cups","atLeast":8} (also "below", "equals"), or {"value":"{set:mode}","is":"a"}.
 
+## Connections (external data)
+Inside "pulse":
+"sources": [{"url": "https://api.example.com/v1?city=x&appid={key:api}", "headers": {"Authorization": "Bearer {key:api}"},
+             "refresh": 30, "fields": {"temp": "current.temperature_2m", "first": "items.0.title"}}]
+- 1-3 sources, GET only, https with a domain name (no IP or local addresses), reply must be JSON, max 256 KB, no redirects.
+- "refresh" in minutes (5 or more). Field paths use dots; numbers index arrays. Show with {data:temp} in text,
+  progress/ring values; shows — before the first fetch.
+- {key:name}: an API key the USER types in the TV. Never write a real key into the file.
+- The user must allow the hosts on the pulse's page before anything is fetched.
+- Conditions: "when": {"value": "{data:temp}", "above": 40}  (also "under", "is").
+- Trigger on data: {"type": "data", "when": {"value": "{data:temp}", "above": 40}} shows when it becomes true;
+  {"type": "data", "change": "first"} shows when that field changes.
+- Use only APIs you are sure of; tell the user if a service needs a key or a paid plan.
+
 ## Settings (My TV builds the settings page from them, max 30)
 {"key":"goal","type":"number","label":{"ar":"..","en":".."},"default":8,"min":2,"max":20,"step":1}
 - types: header (label only), text (string, the user types it), toggle (true/false), choice ("options": 2-8 of strings or {"value","label"}), number (min, max, step),
@@ -119,7 +133,7 @@ and are NOT reset daily.
   "style": "{set:theme}".
 
 ## Limits (not available yet)
-No JavaScript or code, no internet or external data (weather, sports, films, APIs), no sound, no video or GIF,
+No JavaScript or code, no POST/XML/RSS sources, no sound, no video or GIF,
 no touch or drag, no events other than the triggers above, no code. Package max 5 MB, images PNG/JPG/WEBP.
 
 ## Full example
