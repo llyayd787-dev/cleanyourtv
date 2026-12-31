@@ -1,0 +1,210 @@
+{
+ "format": 1,
+ "name": "My TV",
+ "developer": "My TV",
+ "items": [
+  {
+   "id": "mytv.water",
+   "file": "water.pulse",
+   "image": "water.png",
+   "version": "2.1",
+   "name": {
+    "ar": "تذكير الماء",
+    "en": "Water reminder"
+   },
+   "description": {
+    "ar": "عداد أكواب مع تذكير كل ساعة",
+    "en": "Cup counter with an hourly reminder"
+   },
+   "category": {
+    "ar": "الصحة",
+    "en": "Health"
+   }
+  },
+  {
+   "id": "mytv.eyes",
+   "file": "eyes.pulse",
+   "image": "eyes.png",
+   "version": "1.0",
+   "name": {
+    "ar": "استراحة العين",
+    "en": "Eye break"
+   },
+   "description": {
+    "ar": "كل 20 دقيقة انظر بعيداً 20 ثانية",
+    "en": "Every 20 minutes look away for 20 seconds"
+   },
+   "category": {
+    "ar": "الصحة",
+    "en": "Health"
+   }
+  },
+  {
+   "id": "mytv.match",
+   "file": "match.pulse",
+   "image": "match.png",
+   "version": "1.0",
+   "name": {
+    "ar": "موعد المباراة",
+    "en": "Match countdown"
+   },
+   "description": {
+    "ar": "عد تنازلي لمباراة الساعة 21:00",
+    "en": "Countdown to a 21:00 match"
+   },
+   "category": {
+    "ar": "تذكيرات",
+    "en": "Reminders"
+   }
+  },
+  {
+   "id": "mytv.volume",
+   "file": "volume.pulse",
+   "image": "volume.png",
+   "version": "1.0",
+   "name": {
+    "ar": "شريط صوت ملون",
+    "en": "Color volume"
+   },
+   "description": {
+    "ar": "يحل محل نبضة الصوت الرسمية",
+    "en": "Replaces the official volume pulse"
+   },
+   "category": {
+    "ar": "بدائل النبضات الرسمية",
+    "en": "Replacements"
+   }
+  },
+  {
+   "id": "mytv.stretch",
+   "file": "stretch.pulse",
+   "image": "stretch.png",
+   "version": "1.0",
+   "name": {
+    "ar": "تمدد",
+    "en": "Stretch"
+   },
+   "description": {
+    "ar": "قم وتمدد كل فترة",
+    "en": "Stand up and stretch"
+   },
+   "category": {
+    "ar": "الصحة",
+    "en": "Health"
+   }
+  },
+  {
+   "id": "mytv.dhikr",
+   "file": "dhikr.pulse",
+   "image": "dhikr.png",
+   "version": "1.0",
+   "name": {
+    "ar": "الصلاة على النبي ﷺ",
+    "en": "Salawat"
+   },
+   "description": {
+    "ar": "تذكير مع عداد",
+    "en": "A reminder with a counter"
+   },
+   "category": {
+    "ar": "العبادة",
+    "en": "Worship"
+   }
+  },
+  {
+   "id": "mytv.sleep",
+   "file": "sleep.pulse",
+   "image": "sleep.png",
+   "version": "1.0",
+   "name": {
+    "ar": "وقت النوم",
+    "en": "Bedtime"
+   },
+   "description": {
+    "ar": "تنبيه هادئ في وقت نومك",
+    "en": "A calm note at bedtime"
+   },
+   "category": {
+    "ar": "تذكيرات",
+    "en": "Reminders"
+   }
+  },
+  {
+   "id": "mytv.done",
+   "file": "done.pulse",
+   "image": "done.png",
+   "version": "1.0",
+   "name": {
+    "ar": "اكتمال التنزيل المتوهج",
+    "en": "Glowing download done"
+   },
+   "description": {
+    "ar": "يحل محل نبضة اكتمال التنزيل",
+    "en": "Replaces the download finished pulse"
+   },
+   "category": {
+    "ar": "بدائل النبضات الرسمية",
+    "en": "Replacements"
+   }
+  },
+  {
+   "id": "mytv.welcome",
+   "file": "welcome.pulse",
+   "image": "welcome.png",
+   "version": "1.0",
+   "name": {
+    "ar": "ترحيب بعد القفل",
+    "en": "Welcome back"
+   },
+   "description": {
+    "ar": "يحل محل نبضة فتح القفل",
+    "en": "Replaces the unlock pulse"
+   },
+   "category": {
+    "ar": "بدائل النبضات الرسمية",
+    "en": "Replacements"
+   }
+  },
+  {
+   "id": "mytv.break",
+   "file": "break.pulse",
+   "image": "break.png",
+   "version": "1.0",
+   "name": {
+    "ar": "استراحة المشاهدة",
+    "en": "Watching break"
+   },
+   "description": {
+    "ar": "تظهر عند فتح Netflix أو YouTube",
+    "en": "Shows when Netflix or YouTube opens"
+   },
+   "category": {
+    "ar": "تذكيرات",
+    "en": "Reminders"
+   }
+  },
+  {
+   "id": "mytv.pack.health",
+   "file": "health-pack.pulse",
+   "image": "water.png",
+   "version": "1.0",
+   "ids": [
+    "mytv.water",
+    "mytv.eyes",
+    "mytv.stretch"
+   ],
+   "name": {
+    "ar": "حزمة الصحة",
+    "en": "Health pack"
+   },
+   "description": {
+    "ar": "الماء والعين والتمدد",
+    "en": "Water, eyes and stretch"
+   },
+   "category": {
+    "ar": "حزم",
+    "en": "Packs"
+   }
+  }
+ ]
+}
