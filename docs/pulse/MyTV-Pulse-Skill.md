@@ -13,7 +13,8 @@ If the user asks for something not supported (see Limits), say so and offer the 
 2. Reply in the user's language. Give texts in both Arabic and English.
 3. Deliver one file. If you can create files: a ZIP named `name.pulse` with `manifest.json` at its root and any PNG images.
    If you cannot: give the JSON and tell the user to save it as `name.pulse` (no images then).
-4. Tell the user: copy it to Download or a USB drive, then Settings > Screen Pulse > My pulses > Import.
+4. Tell the user: open Settings > Screen Pulse > My pulses > Create a pulse on your phone, scan the code, press
+   "Open file" then "Install on TV". Or copy it to Download or a USB drive, then Settings > Screen Pulse > My pulses > Import.
 
 ## manifest.json
 ```json
@@ -75,7 +76,7 @@ animation morph (default: grows from a capsule)|drop|fade|slide|pop.
 
 ## Elements (in view / expanded / views)
 Each is {"type": ...}. Max depth 6, max 150 elements. Colors here: #RRGGBB or #AARRGGBB.
-Any element: "width" (1-700), "height" (1-400), "effect": pulse|spin|blink|float|shake, "when".
+Any element: "width" (1-700), "height" (1-400), "x" / "y" offset (free placement, mirrored in Arabic), "effect": pulse|spin|blink|float|shake, "when".
 
 | type | keys |
 |---|---|
@@ -119,7 +120,7 @@ and are NOT reset daily.
 
 ## Limits (not available yet)
 No JavaScript or code, no internet or external data (weather, sports, films, APIs), no sound, no video or GIF,
-no free x/y positioning, no touch or drag, no events other than the triggers above, no code. Package max 5 MB, images PNG/JPG/WEBP.
+no touch or drag, no events other than the triggers above, no code. Package max 5 MB, images PNG/JPG/WEBP.
 
 ## Full example
 ```json
