@@ -313,8 +313,8 @@ Shared connections: one private address per service on the TV, used by every pul
 (top level of manifest.json, up to 4; key: a-z 0-9 _; service: any name like phone, github, computer)
 Inside "pulse": "trigger": {"type": "event", "from": "phone", "match": {"app": "gmail", "text": ["accepted", "قبول"]}}
 Show the event with {in:app} {in:title} {in:text} {in:type}. "from" is the connection key.
-Whatever sends the event (a phone automation app, a script, Home Assistant) calls the address shown on the
-pulse's page: GET or POST with app, title, text, type. Home network only. My TV does not read phone
+For service "phone" only the My TV Connect app can send (encrypted; the user links it from the pulse's page).
+For other services a script or Home Assistant calls the address shown on the pulse's page: GET or POST with app, title, text, type. Home network only. My TV does not read phone
 notifications by itself. Use service "phone" with the My TV Connect phone app (encrypted; OK on the row shows its
 QR code; it sends app = package name, title, text). There is no sign-in to Gmail, WhatsApp or other accounts.
 
