@@ -25,6 +25,7 @@ public class TestHook extends BroadcastReceiver {
                 case "setup": setup(c); break;
                 case "pairing": Log.i("E2E", "PAIR " + PulseConnect.pairing(c)); break;
                 case "message": message(c); break;
+                case "pages": c.startActivity(new Intent(c, DynamicIslandActivity.class).putExtra("page", 12).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); break;
                 case "call": call(c); break;
                 case "cancel": ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(i.getIntExtra("id", 2)); break;
                 case "command": command(c, i.getStringExtra("cmd"), i.getIntExtra("index", 1), i.getStringExtra("text")); break;

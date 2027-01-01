@@ -11,6 +11,7 @@ adb shell pidof com.gathin.tvconnect > out/phone-alive.txt || echo DEAD > out/ph
 
 adb push e2e/test.pulse /data/local/tmp/test.pulse
 adb shell "cat /data/local/tmp/test.pulse | run-as com.gathin.tvhome sh -c 'mkdir -p files && cat > files/test.pulse'"
+adb shell cmd package set-home-activity com.gathin.tvhome/.HomeRouterActivity
 adb shell am start -n com.gathin.tvhome/.MainActivity >/dev/null 2>&1; sleep 4
 adb shell settings put secure enabled_accessibility_services com.gathin.tvhome/com.gathin.tvhome.NotificationOverlayService
 adb shell settings put secure accessibility_enabled 1
@@ -24,20 +25,28 @@ adb shell "am start -a android.intent.action.VIEW -d '$PAIR' -p com.gathin.tvcon
 sleep 3; shot 02-phone-pair-dialog
 python3 e2e/tap.py ربط
 sleep 10; shot 03-phone-linked
-adb shell input keyevent KEYCODE_HOME; sleep 6
+adb shell am start -n com.gathin.tvconnect/.MainActivity >/dev/null; sleep 3
+adb shell input swipe 960 900 960 200 400; sleep 1; shot 03b-phone-options
+python3 e2e/tap.py 'أرسل إشعاراً تجريبياً'; sleep 4; shot 03c-test-card
+adb shell input keyevent KEYCODE_HOME; sleep 14
 
 hook message; sleep 4; shot 04-message
-adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 3; shot 05-message-expanded
+adb shell input tap 960 150; sleep 3; shot 05-message-expanded
 adb shell input keyevent KEYCODE_DPAD_RIGHT; sleep 1; shot 06-focus-moved
 adb shell input keyevent KEYCODE_BACK; sleep 3
 hook command --es cmd action --ei index 1; sleep 3
 hook command --es cmd reply --es text تمام; sleep 3
 sleep 6; hook call; sleep 4; shot 07-call
-adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 3; shot 08-call-expanded
+adb shell input tap 960 150; sleep 3; shot 08-call-expanded
 adb shell input keyevent KEYCODE_BACK; sleep 2
 hook command --es cmd answer; sleep 3
 hook cancel --ei id 2; sleep 5; shot 09-after-call-ended
 adb shell cmd notification post -S bigtext -t 'Server' e2e2 'A second app notification with a long enough line to check wrapping on the card' >/dev/null; sleep 4; shot 10-other
+
+sleep 8; hook pages; sleep 4; shot 11-pulses
+adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 3; shot 12-pulse-detail
+adb shell input keyevent KEYCODE_DPAD_DOWN; adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 3; shot 13-pulse-settings
+for i in 1 2 3 4 5 6 7 8; do adb shell input keyevent KEYCODE_DPAD_DOWN; done; sleep 2; shot 14-settings-scrolled
 
 adb logcat -d -s E2E:V > out/e2e.log
 adb logcat -d -b crash > out/crash.log
