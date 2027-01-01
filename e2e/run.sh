@@ -26,7 +26,7 @@ sleep 3; shot 02-phone-pair-dialog
 python3 e2e/tap.py ربط
 sleep 10; shot 03-phone-linked
 adb shell am start -n com.gathin.tvconnect/.MainActivity >/dev/null; sleep 3
-adb shell input swipe 960 900 960 200 400; sleep 1; shot 03b-phone-options
+sleep 6; adb shell input swipe 960 900 960 200 400; sleep 3; shot 03b-phone-options
 adb shell input tap 960 440; sleep 3; shot 03c-test-card
 adb shell input keyevent KEYCODE_HOME; sleep 14
 
@@ -45,8 +45,10 @@ adb shell cmd notification post -S bigtext -t 'Server' e2e2 'A second app notifi
 
 sleep 8; hook pages; sleep 4; shot 11-pulses
 key() { for k in "$@"; do adb shell input keyevent KEYCODE_DPAD_$k; sleep 1; done; }
-key DOWN DOWN DOWN CENTER; sleep 2; shot 12-pulse-detail
-key DOWN DOWN CENTER; sleep 2; shot 13-pulse-settings
+key DOWN DOWN DOWN DOWN DOWN; shot 11b-on-pulse
+key CENTER; sleep 2; shot 12-pulse-detail
+key DOWN DOWN; shot 12b-detail-focus
+key CENTER; sleep 2; shot 13-pulse-settings
 key DOWN DOWN DOWN DOWN DOWN DOWN; shot 14-settings-middle
 key DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN; shot 15-settings-low
 key CENTER; sleep 2; shot 16-setting-open
