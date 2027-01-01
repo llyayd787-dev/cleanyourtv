@@ -1,0 +1,24 @@
+name: Test build (no user update)
+on:
+  push:
+    branches: [claude/phone-pulse]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o overlay.zip -d launcher/app/src/main
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: "17"}
+      - uses: android-actions/setup-android@v3
+        with: {packages: "platforms;android-34 build-tools;34.0.0"}
+      - uses: gradle/actions/setup-gradle@v4
+      - working-directory: launcher
+        run: chmod +x gradlew && ./gradlew --no-daemon --console=plain assembleRelease
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp launcher/app/build/outputs/apk/release/app-release.apk mytv-phone-pulse-test.apk
+          gh release create "test-phone-pulse-${{ github.run_number }}" mytv-phone-pulse-test.apk --prerelease --target "$GITHUB_SHA" --title "My TV test: Pulse Connect" --notes "Test only"
