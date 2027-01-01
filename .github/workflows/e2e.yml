@@ -59,6 +59,8 @@ jobs:
           api-level: ${{ matrix.api }}
           arch: x86_64
           profile: tv_1080p
+          ram-size: 4096M
+          disk-size: 6000M
           script: timeout 600 bash -x e2e/run.sh phone.apk tv.apk > run-trace.txt 2>&1 || true; mkdir -p out; cp run-trace.txt out/; adb logcat -d -b crash > out/crash.log
       - name: Publish results to a branch
         if: always()
