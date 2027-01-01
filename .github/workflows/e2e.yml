@@ -26,6 +26,7 @@ jobs:
         with: {name: apks, path: "*.apk"}
   emulator:
     needs: build
+    timeout-minutes: 20
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
