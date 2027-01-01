@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.gathin.tvconnect/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.gathin.tvconnect/.MainActivity
+TotalTime: 1285
+WaitTime: 1336
+Complete

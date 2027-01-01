@@ -1,0 +1,268 @@
++ mkdir -p out
++ adb logcat -c
++ adb install -r phone.apk
+Performing Streamed Install
+Success
++ adb install -r -g tv.apk
+Performing Streamed Install
+Success
++ adb shell am start -W -n com.gathin.tvconnect/.MainActivity
++ sleep 5
++ shot 01-phone-first-open
++ adb exec-out screencap -p
++ adb shell pidof com.gathin.tvconnect
++ adb push e2e/test.pulse /data/local/tmp/test.pulse
+e2e/test.pulse: 1 file pushed, 0 skipped. 12.6 MB/s (460730 bytes in 0.035s)
++ adb shell 'cat /data/local/tmp/test.pulse | run-as com.gathin.tvhome sh -c '\''mkdir -p files && cat > files/test.pulse'\'''
++ adb shell cmd package set-home-activity com.gathin.tvhome/.HomeRouterActivity
+Success
++ adb shell am start -n com.gathin.tvhome/.MainActivity
++ sleep 4
++ adb shell settings put secure enabled_accessibility_services com.gathin.tvhome/com.gathin.tvhome.NotificationOverlayService
++ adb shell settings put secure accessibility_enabled 1
++ sleep 8
++ hook setup
++ adb shell am broadcast -n com.gathin.tvhome/.TestHook --es do setup
++ sleep 6
++ hook pairing
++ adb shell am broadcast -n com.gathin.tvhome/.TestHook --es do pairing
++ sleep 2
+++ adb logcat -d -s E2E:I
+++ grep -o 'mytvconnect://pair[^ ]*'
+++ tail -1
+++ tr -d '\r'
++ PAIR='mytvconnect://pair?h=10.0.2.16:8790&k=0c8u8SqDfWplWoTGlh1Xeas33AO1yTVWJG68eftWMxI='
++ echo 'pair link: mytvconnect://pair?h=10.0.2.16:8790'
+pair link: mytvconnect://pair?h=10.0.2.16:8790
++ adb shell cmd notification allow_listener com.gathin.tvconnect/com.gathin.tvconnect.ForwardService
++ adb shell 'am start -a android.intent.action.VIEW -d '\''mytvconnect://pair?h=10.0.2.16:8790&k=0c8u8SqDfWplWoTGlh1Xeas33AO1yTVWJG68eftWMxI='\'' -p com.gathin.tvconnect'
+Starting: Intent { act=android.intent.action.VIEW dat=mytvconnect://pair/... pkg=com.gathin.tvconnect }
+Warning: Activity not started, its current task has been brought to the front
++ sleep 3
++ shot 02-phone-pair-dialog
++ adb exec-out screencap -p
++ python3 e2e/tap.py ربط
+tapped ربط
++ sleep 10
++ shot 03-phone-linked
++ adb exec-out screencap -p
++ adb shell am start -n com.gathin.tvconnect/.MainActivity
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
++ sleep 3
++ sleep 6
++ adb shell input swipe 960 900 960 200 400
++ sleep 3
++ shot 03b-phone-options
++ adb exec-out screencap -p
++ adb shell input tap 960 440
++ sleep 3
++ shot 03c-test-card
++ adb exec-out screencap -p
++ adb shell input keyevent KEYCODE_HOME
++ sleep 14
++ hook message
++ adb shell am broadcast -n com.gathin.tvhome/.TestHook --es do message
++ sleep 4
++ shot 04-message
++ adb exec-out screencap -p
++ adb shell input tap 960 150
++ sleep 3
++ shot 05-message-expanded
++ adb exec-out screencap -p
++ adb shell input keyevent KEYCODE_DPAD_RIGHT
++ sleep 1
++ shot 06-focus-moved
++ adb exec-out screencap -p
++ adb shell input keyevent KEYCODE_BACK
++ sleep 3
++ hook command --es cmd action --ei index 1
++ adb shell am broadcast -n com.gathin.tvhome/.TestHook --es do command --es cmd action --ei index 1
++ sleep 3
++ hook command --es cmd reply --es text تمام
++ adb shell am broadcast -n com.gathin.tvhome/.TestHook --es do command --es cmd reply --es text تمام
++ sleep 3
++ sleep 6
++ hook call
++ adb shell am broadcast -n com.gathin.tvhome/.TestHook --es do call
++ sleep 4
++ shot 07-call
++ adb exec-out screencap -p
++ adb shell input tap 960 150
++ sleep 3
++ shot 08-call-expanded
++ adb exec-out screencap -p
++ adb shell input keyevent KEYCODE_BACK
++ sleep 2
++ hook command --es cmd answer
++ adb shell am broadcast -n com.gathin.tvhome/.TestHook --es do command --es cmd answer
++ sleep 3
++ hook cancel --ei id 2
++ adb shell am broadcast -n com.gathin.tvhome/.TestHook --es do cancel --ei id 2
++ sleep 5
++ shot 09-after-call-ended
++ adb exec-out screencap -p
++ adb shell cmd notification post -S bigtext -t Server e2e2 'A second app notification with a long enough line to check wrapping on the card'
++ sleep 4
++ shot 10-other
++ adb exec-out screencap -p
++ sleep 8
++ hook pages
++ adb shell am broadcast -n com.gathin.tvhome/.TestHook --es do pages
++ sleep 4
++ shot 11-pulses
++ adb exec-out screencap -p
++ key DOWN DOWN DOWN DOWN DOWN
++ for k in "$@"
++ adb shell input keyevent KEYCODE_DPAD_DOWN
++ sleep 1
++ for k in "$@"
++ adb shell input keyevent KEYCODE_DPAD_DOWN
++ sleep 1
++ for k in "$@"
++ adb shell input keyevent KEYCODE_DPAD_DOWN
++ sleep 1
++ for k in "$@"
++ adb shell input keyevent KEYCODE_DPAD_DOWN
++ sleep 1
++ for k in "$@"
++ adb shell input keyevent KEYCODE_DPAD_DOWN
++ sleep 1
++ shot 11b-on-pulse
++ adb exec-out screencap -p
++ key CENTER
++ for k in "$@"
++ adb shell input keyevent KEYCODE_DPAD_CENTER
++ sleep 1
++ sleep 2
++ shot 12-pulse-detail
++ adb exec-out screencap -p
++ key DOWN DOWN DOWN
++ for k in "$@"
++ adb shell input keyevent KEYCODE_DPAD_DOWN
++ sleep 1
++ for k in "$@"
++ adb shell input keyevent KEYCODE_DPAD_DOWN
++ sleep 1
++ for k in "$@"
++ adb shell input keyevent KEYCODE_DPAD_DOWN
++ sleep 1
++ shot 12b-detail-focus
++ adb exec-out screencap -p
++ key CENTER
++ for k in "$@"
++ adb shell input keyevent KEYCODE_DPAD_CENTER
++ sleep 1
++ sleep 2
++ shot 13-pulse-settings
++ adb exec-out screencap -p
++ key DOWN DOWN DOWN DOWN
++ for k in "$@"
++ adb shell input keyevent KEYCODE_DPAD_DOWN
++ sleep 1
++ for k in "$@"
++ adb shell input keyevent KEYCODE_DPAD_DOWN
++ sleep 1
++ for k in "$@"
++ adb shell input keyevent KEYCODE_DPAD_DOWN
++ sleep 1
++ for k in "$@"
++ adb shell input keyevent KEYCODE_DPAD_DOWN
++ sleep 1
++ shot 14-settings-a
++ adb exec-out screencap -p
++ key DOWN DOWN DOWN DOWN DOWN DOWN
++ for k in "$@"
++ adb shell input keyevent KEYCODE_DPAD_DOWN
++ sleep 1
++ for k in "$@"
++ adb shell input keyevent KEYCODE_DPAD_DOWN
++ sleep 1
++ for k in "$@"
++ adb shell input keyevent KEYCODE_DPAD_DOWN
++ sleep 1
++ for k in "$@"
++ adb shell input keyevent KEYCODE_DPAD_DOWN
++ sleep 1
++ for k in "$@"
++ adb shell input keyevent KEYCODE_DPAD_DOWN
++ sleep 1
++ for k in "$@"
++ adb shell input keyevent KEYCODE_DPAD_DOWN
++ sleep 1
++ shot 15-settings-b
++ adb exec-out screencap -p
+error: closed
++ key DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN
++ for k in "$@"
++ adb shell input keyevent KEYCODE_DPAD_DOWN
+adb: device offline
++ sleep 1
++ for k in "$@"
++ adb shell input keyevent KEYCODE_DPAD_DOWN
+adb: device 'emulator-5554' not found
++ sleep 1
++ for k in "$@"
++ adb shell input keyevent KEYCODE_DPAD_DOWN
+adb: device 'emulator-5554' not found
++ sleep 1
++ for k in "$@"
++ adb shell input keyevent KEYCODE_DPAD_DOWN
+adb: device 'emulator-5554' not found
++ sleep 1
++ for k in "$@"
++ adb shell input keyevent KEYCODE_DPAD_DOWN
+adb: device 'emulator-5554' not found
++ sleep 1
++ for k in "$@"
++ adb shell input keyevent KEYCODE_DPAD_DOWN
+adb: device 'emulator-5554' not found
++ sleep 1
++ for k in "$@"
++ adb shell input keyevent KEYCODE_DPAD_DOWN
+adb: device 'emulator-5554' not found
++ sleep 1
++ for k in "$@"
++ adb shell input keyevent KEYCODE_DPAD_DOWN
+adb: device 'emulator-5554' not found
++ sleep 1
++ shot 16-settings-c
++ adb exec-out screencap -p
+error: device 'emulator-5554' not found
++ key DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN
++ for k in "$@"
++ adb shell input keyevent KEYCODE_DPAD_DOWN
+adb: device 'emulator-5554' not found
++ sleep 1
++ for k in "$@"
++ adb shell input keyevent KEYCODE_DPAD_DOWN
+adb: device 'emulator-5554' not found
++ sleep 1
++ for k in "$@"
++ adb shell input keyevent KEYCODE_DPAD_DOWN
+adb: device 'emulator-5554' not found
++ sleep 1
++ for k in "$@"
++ adb shell input keyevent KEYCODE_DPAD_DOWN
+adb: device 'emulator-5554' not found
++ sleep 1
++ for k in "$@"
++ adb shell input keyevent KEYCODE_DPAD_DOWN
+adb: device 'emulator-5554' not found
++ sleep 1
++ for k in "$@"
++ adb shell input keyevent KEYCODE_DPAD_DOWN
+adb: device 'emulator-5554' not found
++ sleep 1
++ for k in "$@"
++ adb shell input keyevent KEYCODE_DPAD_DOWN
+adb: device 'emulator-5554' not found
++ sleep 1
++ for k in "$@"
++ adb shell input keyevent KEYCODE_DPAD_DOWN
+adb: device 'emulator-5554' not found
++ sleep 1
++ shot 17-settings-d
++ adb exec-out screencap -p
+error: device 'emulator-5554' not found
++ adb logcat -d -s E2E:V
+- waiting for device -
