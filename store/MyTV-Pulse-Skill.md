@@ -1,9 +1,9 @@
 ---
 name: mytv-pulse
-description: Create Screen Pulse packages (.pulse, engine 9) for the My TV Android TV launcher: cards, alerts and widgets with states, buttons, app opening, drawing, GIF, video and drag.
+description: Create Screen Pulse packages (.pulse, engine 11) for the My TV Android TV launcher: cards, alerts, phone notifications and widgets with states, buttons, app opening, drawing, GIF, video and drag.
 ---
 
-# My TV Pulse Skill (engine 9)
+# My TV Pulse Skill (engine 11)
 
 ## Design rules: follow these unless the user asks for something else
 - Official look, like the TV's own system cards: black or very dark surface, white text, one accent color, thin border
@@ -76,7 +76,8 @@ Ask these too, only when the idea may need them (same single message):
 - Apply the user's changes and deliver the whole file again.
 
 ## Step 4: check before delivering
-- "minEngine" matches the newest feature used: states 8, opening apps / "app" setting / "press" 9.
+- "minEngine" matches the newest feature used: states 8, opening apps / "app" setting / "press" 9, phone actions / "sounds" / "{icon}" for a phone app 10,
+  "lifebar" and {in:count} 11.
 - Apps open on press only; every "open" has a "label". Every state "view" exists in "views".
 - Valid JSON without comments; format 1; id uses a-z 0-9 _ . only; name, version and developer present.
 - Every picture or sound named in the manifest is inside the ZIP. Every "goto" view exists.
@@ -184,7 +185,8 @@ column "width": 300 with a title (size 15, bold) and one dim line (size 12, #99F
 ## style (all optional, colors #RRGGBB)
 background (default black), color (text), accent, border, glow, gradient (2-4 colors), opacity 40-100,
 size small|medium|large, shape pill|card|circle, position top|top_start|top_end,
-animation (see "Animations"; default morph, grows from a capsule), motion breathe|float|glow|flow.
+animation (see "Animations"; default morph, grows from a capsule), motion breathe|float|glow|flow,
+lifebar true|false (engine 11: a thin bar shows the time left; may be a toggle setting, "lifebar": "{set:bar}").
 
 ## Elements (in view / expanded / views)
 Each is {"type": ...}. Max depth 6, max 150 elements. Colors here: #RRGGBB or #AARRGGBB.
@@ -212,6 +214,7 @@ progress/ring value: a number, "{var:name}", or "time" (default: fills during th
 {"type":"open","package":"com.example.app","label":"..."}  (viewer's press only, see Opening apps)
 {"type":"state","name":"late"}   {"type":"state"} returns to normal
 {"type":"add","var":"cups","by":1}   {"type":"set","var":"cups","value":0}
+{"type":"phone","do":"open"}  (engine 10, buttons only, see Phone notifications)
 
 ## Live values and conditions
 In text and button values: {time} {date} {app} {var:name}. Counters are whole numbers, kept between showings,
@@ -326,6 +329,21 @@ alarm), type ("notification" default, or "removed" when it is dismissed), ongoin
 progress (0-100). "not": {same keys} excludes. Example:
 "match": {"app": "com.whatsapp", "title": ["Ali"], "not": {"text": ["sticker"]}}
 All are shown with {in:app} {in:appName} {in:title} {in:text} {in:progress}. Android may hide one-time codes.
+
+### Phone notifications (engine 10: set "minEngine": 10; My TV Connect 2.2 or newer)
+- The sending app's real icon: {"type":"image","file":"{icon}"}. Show it when {in:hasIcon} is "1" and your own picture
+  otherwise: "when": {"expr": "in.hasIcon != '1'"}.
+- Buttons that act on the phone (the viewer allows "Act on phone notifications" once):
+  {"type":"phone","do":"open"} opens the notification on the phone; "mute" hides that app for an hour;
+  "answer" / "decline" for calls (category "call"); {"type":"phone","do":"action","index":1} presses the
+  notification's own button 1-3, whose title is {in:action1} to {in:action3} (show the button only when
+  "in.action1 != ''"); {"type":"phone","do":"reply","text":"OK"} answers when {in:canReply} is "1".
+  There is no typing on the TV: offer fixed replies, best as "text" settings ("text": "{set:reply1}").
+- A card closes by itself when its notification leaves the phone (call ended, message read).
+- Engine 11: {in:count} = how many other notifications arrived in the last ten minutes (empty when none),
+  {in:prev1} {in:prev2} = "app · title" of the latest ones. Hide them when the user hides message text.
+- Sounds per moment: "sounds": {"show":"in.wav","exit":"out.wav","press":"tap.wav","expand":"open.wav"} inside
+  "pulse", and the same "sounds" inside a state to give each kind (call, message, mail) its own. Needs "Play sounds".
 
 ## Limits (not available yet)
 No JavaScript or code, no POST/XML/RSS sources, no pinch or multi-finger gestures,
