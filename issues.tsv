@@ -1,0 +1,14 @@
+00-Home	off-screen	TextView#appName	Gallery	bottom 25px [moving]	HomeActivity
+00-Home	off-screen	TextView#appName	Messaging	bottom 25px [moving]	HomeActivity
+00-Home	off-screen	TextView#appName	Phone	bottom 25px [moving]	HomeActivity
+00-Home	off-screen	FrameLayout		bottom 44px [focused]	HomeActivity
+00-Home	off-screen	TextView#appName	Search	bottom 25px [moving]	HomeActivity
+00-Home	off-screen	TextView#appName	Settings	bottom 25px [moving]	HomeActivity
+00-Home	off-screen	TextView#appName	System Tracing	bottom 25px [moving]	HomeActivity
+00-Home	off-screen	TextView#appName	TMoble	bottom 25px [moving]	HomeActivity
+00-Home	ellipsis	TextView	WebView Browser Tester		LibraryActivity
+01-Library	ellipsis	TextView	WebView Browser Tester		LibraryActivity
+04-Decor	text-too-tall	TextView	1:04	needs 345px has 250	DecorActivity
+04-Decor	text-too-tall	TextView	▶	needs 84px has 80	DecorActivity
+04-Decor	overlap	TextView	Good evening	with '1:04' by 271x48	DecorActivity
+04-Decor	text-too-tall	TextView	11°	needs 174px has 126	DecorActivity
