@@ -23,6 +23,7 @@ def walk(tag, keys):
         adb('shell', 'input', 'keyevent', 'KEYCODE_' + k)
         time.sleep(0.5)
         now = len(issues())
+        if now > n: open('out/issues.tsv', 'w').write('\n'.join(issues()) + '\n')
         if (now > n and shots < 4) or i in (2, 7):
             time.sleep(0.4); shot(f'{tag}-{i:02d}'); shots += now > n
         n = now
