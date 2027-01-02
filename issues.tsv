@@ -1,0 +1,14 @@
+02-PhoneBrowse	cut	TextView#clock	1:03	left 3px top 2px bottom 2px by LinearLayout in LinearLayout#rightBlock	HomeActivity
+02-PhoneBrowse	text-too-wide	TextView#appName	Contacts	needs 208px has 128 [moving]	HomeActivity
+02-PhoneBrowse	off-screen	TextView#appName	Gallery	bottom 25px [moving]	HomeActivity
+02-PhoneBrowse	off-screen	TextView#appName	Messaging	bottom 25px [moving]	HomeActivity
+02-PhoneBrowse	off-screen	TextView#appName	Phone	bottom 25px [moving]	HomeActivity
+02-PhoneBrowse	off-screen	TextView#appName	Search	bottom 25px [moving]	HomeActivity
+02-PhoneBrowse	off-screen	TextView#appName	Settings	bottom 25px [moving]	HomeActivity
+02-PhoneBrowse	off-screen	FrameLayout		bottom 7px [focused]	HomeActivity
+02-PhoneBrowse	off-screen	TextView#appName	System Tracing	bottom 25px [moving]	HomeActivity
+02-PhoneBrowse	off-screen	TextView#appName	TMoble	bottom 25px [moving]	HomeActivity
+05-Store	ellipsis	TextView	secluded wooden cabin overlooking endles		StoreActivity
+05-Store	ellipsis	TextView	An early morning sunrise over endless ro		StoreActivity
+09-MenuShortcut	off-screen	TextView#appName	WebView Browser Tester	bottom 25px [moving]	HomeActivity
+09-MenuShortcut	ellipsis	TextView	WebView Browser Tester		LibraryActivity
