@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <provider android:name=".AuditStart" android:authorities="com.gathin.tvhome.audit" android:exported="false" />
+        <receiver android:name=".AuditHook" android:exported="true" />
+    </application>
+</manifest>
