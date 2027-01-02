@@ -1,0 +1,15 @@
+Welcome	cut-padding	ImageView	null	left 23px top 8px bottom 8px in LinearLayout	HomeActivity
+00-Home	off-screen	TextView#appName	Gallery	bottom 25px [moving]	HomeActivity
+00-Home	off-screen	TextView#appName	Messaging	bottom 25px [moving]	HomeActivity
+00-Home	off-screen	TextView#appName	Phone	bottom 25px [moving]	HomeActivity
+00-Home	off-screen	TextView#appName	Search	bottom 25px [moving]	HomeActivity
+00-Home	off-screen	TextView#appName	Settings	bottom 25px [moving]	HomeActivity
+00-Home	off-screen	FrameLayout		bottom 37px [focused]	HomeActivity
+00-Home	off-screen	TextView#appName	System Tracing	bottom 25px [moving]	HomeActivity
+00-Home	off-screen	TextView#appName	TMoble	bottom 25px [moving]	HomeActivity
+00-Home	ellipsis	TextView	WebView Browser Tester		LibraryActivity
+00-Home	cut	TextView#clock	١:٠٣	left 3px top 3px bottom 3px by LinearLayout in LinearLayout#rightBlock	HomeActivity
+01-Library	ellipsis	TextView	WebView Browser Tester		LibraryActivity
+04-Decor	text-too-tall	TextView	١:٠٤	needs 345px has 250	DecorActivity
+04-Decor	text-too-tall	TextView	▶	needs 84px has 80	DecorActivity
+04-Decor	text-too-tall	TextView	-٢°	needs 174px has 126	DecorActivity
