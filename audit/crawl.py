@@ -42,7 +42,8 @@ GROUPS = {
               'StoreActivity', 'ClockActivity', 'DeveloperActivity', 'WatchActivity', 'MenuShortcutActivity'],
     'halo': ['HaloActivity', 'HaloAppsActivity', 'HaloMomentsActivity', 'HaloUnwindActivity', 'HaloBrowseActivity?mode=0',
              'HaloBrowseActivity?mode=1', 'HaloPanelActivity?page=0', 'HaloPanelActivity?page=1', 'HaloPanelActivity?page=2', 'HaloPanelActivity?page=3'],
-    'island': ['DynamicIslandActivity?page=%d' % p for p in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 16, 18)],
+    'island': ['DynamicIslandActivity?page=%d' % p for p in (0, 1, 2, 3, 4, 5, 6, 7)],
+    'island2': ['DynamicIslandActivity?page=%d' % p for p in (8, 9, 10, 11, 12, 14, 16, 18)],
 }
 if group == 'home':
     # the very first screens people see
@@ -54,9 +55,11 @@ for i, item in enumerate(GROUPS[group]):
     cls, _, extra = item.partition('?')
     kw = dict([extra.split('=')]) if extra else {}
     tag = f'{i:02d}-{cls.replace("Activity", "")}{"-" + extra.split("=")[1] if extra else ""}'
+    adb('shell', 'input', 'keyevent', 'KEYCODE_HOME'); time.sleep(1)
     hook(do='open', cls=cls, screen=tag, **kw)
     time.sleep(3.5)
     walk(tag, KEYS)
+    open('out/issues.tsv', 'w').write('\n'.join(issues()) + '\n')
     if cls == 'HomeActivity':
         # along the dock and the rows, then the long-press menu and the quick controls
         walk(tag + '-row', [R, R, R, R, R, R, R, L, U, U, U, R, R, R, D, D])

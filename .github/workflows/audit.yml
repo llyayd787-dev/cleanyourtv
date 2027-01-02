@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        group: [home, settings, media, halo, island]
+        group: [home, settings, media, halo, island, island2]
         lang: [1, 0]
     steps:
       - uses: actions/checkout@v4
@@ -44,7 +44,7 @@ jobs:
           arch: x86_64
           profile: tv_1080p
           ram-size: 3072M
-          script: timeout 900 bash audit/run.sh app-debug.apk ${{ matrix.lang }} ${{ matrix.group }} || true
+          script: timeout 1000 bash audit/run.sh app-debug.apk ${{ matrix.lang }} ${{ matrix.group }} || true
       - name: Publish results to a branch
         if: always()
         run: |
