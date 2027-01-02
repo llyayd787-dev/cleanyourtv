@@ -1,0 +1,32 @@
+name: Pulse store
+
+on:
+  push:
+    branches: [main]
+    paths: ['store/*.pulse']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pulse-store
+  cancel-in-progress: false
+
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rebuild store/index.json
+        run: python3 .github/scripts/pulse_store.py
+      - name: Publish
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add store
+          if ! git diff --cached --quiet; then
+            git commit -m "Update the pulse store"
+            git pull --rebase
+            git push
+          fi

@@ -1,14 +1,10 @@
 # متجر النبضات / Pulse store
 
-My TV يقرأ `store/index.json`. لفتح متجر خاص بك: أنشئ مستودعاً عاماً على GitHub، وضع فيه مجلد `store` بنفس البنية،
-ثم يضيفه المستخدم من: متجر النبضات ← متاجر المطورين ← `user/repo`.
+التطبيق يقرأ `store/index.json` من الفرع `main` مباشرة، فلا يحتاج النشر إلى تحديث التطبيق.
 
-```json
-{"format": 1, "name": "My store", "developer": "me", "items": [
-  {"id": "me.water", "file": "water.pulse", "image": "water.png", "version": "1.0",
-   "name": {"ar": "الماء", "en": "Water"}, "description": {"ar": "...", "en": "..."}, "category": {"ar": "الصحة", "en": "Health"}}
-]}
-```
-- `id` و`version` يطابقان ما في `manifest.json`. عند رفع `version` يظهر للمستخدم «تحديث».
-- `file` و`image` أسماء ملفات بجانب `index.json` (بلا مجلدات).
-- الحزمة: أضف `"ids": [...]` بمعرّفات نبضاتها.
+**لنشر نبضة:** ارفع ملف `.pulse` إلى مجلد `store` (من GitHub: Add file ← Upload files ← Commit).
+يبني الإجراء `Pulse store` الفهرس والصورة تلقائياً. اسم الملف بحروف إنجليزية وأرقام و `- _ .` فقط.
+
+- **تحديث نبضة:** ارفع الملف بالاسم نفسه بعد رفع `version` داخل `manifest.json`.
+- **حذف نبضة من المتجر:** احذف الملف، ثم شغّل الإجراء `Pulse store` يدوياً من تبويب Actions.
+- **التصنيف:** يكتب تلقائياً «عام»، ويمكنك تعديل `category` في `index.json`.

@@ -223,6 +223,42 @@
     "ar": "حزم",
     "en": "Packs"
    }
+  },
+  {
+   "id": "user.updatecheck",
+   "file": "launcher-update.pulse",
+   "version": "1.0",
+   "name": {
+    "ar": "تحديث الواجهة",
+    "en": "Launcher update"
+   },
+   "description": {
+    "ar": "ينبهك عند صدور إصدار جديد",
+    "en": "Tells you when a new version is released"
+   },
+   "category": {
+    "ar": "عام",
+    "en": "General"
+   },
+   "image": "launcher-update.png"
+  },
+  {
+   "id": "user.phonebridge",
+   "file": "phone-bridge.pulse",
+   "version": "2.0",
+   "name": {
+    "ar": "إشعارات هاتفك",
+    "en": "Your phone notifications"
+   },
+   "description": {
+    "ar": "إشعارات الهاتف على التلفاز مع أزرارها",
+    "en": "Phone notifications on TV, with their buttons"
+   },
+   "category": {
+    "ar": "عام",
+    "en": "General"
+   },
+   "image": "phone-bridge.png"
   }
  ]
 }
